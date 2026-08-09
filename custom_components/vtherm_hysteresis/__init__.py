@@ -17,6 +17,7 @@ from .const import (
     DOMAIN,
     PROP_FUNCTION_HYSTERESIS,
 )
+from .device_link import cleanup_config_entry_devices
 from .factory import HysteresisHandlerFactory
 
 VT_DOMAIN = "versatile_thermostat"
@@ -103,6 +104,7 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up vtherm_hysteresis from a config entry."""
     _ensure_domain_data(hass)[entry.entry_id] = entry.entry_id
+    cleanup_config_entry_devices(hass, entry.entry_id)
     _register_factory(hass)
 
     entry.async_on_unload(entry.add_update_listener(_async_update_options))
