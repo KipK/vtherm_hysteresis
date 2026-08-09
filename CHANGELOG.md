@@ -37,3 +37,7 @@ feat: Add symmetric heat/cool control
 - Support cool-mode activation/deactivation thresholds
 - Expose hysteresis diagnostics attributes
 - Update tests, translations, and documentation
+
+## [0.3.1]
+
+- Fix Hysteresis config entry device ownership cleanup for HA >= 2026.8.0
