@@ -33,11 +33,15 @@ The result is then translated to the VT cycle scheduler as `on_percent = max_on_
 
 ## Installation
 
-### Via HACS
+### Via the Home Assistant Marketplace (HACS)
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=KipK&repository=vtherm_hysteresis&category=Integration)
+<!-- ha-marketplace:exclude-start -->
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=KipK&repository=vtherm_hysteresis&category=integration)
 
-1. Add the repository to HACS as an integration.
+Home Assistant older than 2026.11: [open it in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=KipK&repository=vtherm_hysteresis&category=integration).
+<!-- ha-marketplace:exclude-end -->
+
+1. Add the repository to the Marketplace (HACS before Home Assistant 2026.11) as an integration.
 2. Install the repository.
 3. Restart Home Assistant.
 4. Add the `Versatile Thermostat Hysteresis` integration from the Settings / Devices & Services / Add an Integration

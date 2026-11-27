@@ -32,11 +32,15 @@ Le resultat est ensuite transmis au scheduler VT sous la forme `on_percent = max
 
 ## Installation
 
-### Via HACS
+### Via le Marketplace de Home Assistant (HACS)
 
-[![Ouvrir votre instance Home Assistant et ouvrir un depot dans le Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=KipK&repository=vtherm_hysteresis&category=Integration)
+<!-- ha-marketplace:exclude-start -->
+[![Ouvrir votre instance Home Assistant et ouvrir un dépôt dans le Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=KipK&repository=vtherm_hysteresis&category=integration)
 
-1. Ajouter le depot dans HACS comme integration.
+Home Assistant antérieur à 2026.11 : [ouvrir dans HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=KipK&repository=vtherm_hysteresis&category=integration).
+<!-- ha-marketplace:exclude-end -->
+
+1. Ajouter le dépôt dans le Marketplace (HACS avant Home Assistant 2026.11) comme intégration.
 2. Installer le depot.
 3. Redemarrer Home Assistant.
 4. Ajouter l'integration `Versatile Thermostat Hysteresis` depuis le menu Paramètres / Appareils et Services / Ajouter une intégration.
