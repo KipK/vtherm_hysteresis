@@ -5,3 +5,6 @@ __pycache__/
 tmp/
 plans/
 dev_tests/
+
+# Short-term agent memory (local task folders)
+.agents/local/
