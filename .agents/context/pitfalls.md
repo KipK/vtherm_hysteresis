@@ -18,6 +18,7 @@ Durable traps that cost time and will bite again. One bullet each, by theme. Rem
 - The abort reasons raised by `_abort_if_unique_id_configured` are HA's `already_configured`; the translation files only define `single_instance_allowed`, which no code raises.
 - `async_setup_entry` reloads VT entries only when `hass.state` is running; at startup VT restores itself and an extra reload would disturb state restore.
 - `device_link.py` uses a helper from Home Assistant core that exists only in recent versions; the fallback branch handles older ones. Both branches are tested: keep both when touching it.
+- Never cache the VT climate entity id in the handler: Home Assistant can rename it. Key anything on the VT unique id or read `thermostat.entity_id` when needed. A plugin entity following the climate must track registry entity id changes; plugin entity classes with add/remove hooks define `async_entity_id_changed` (details in `documentation/en/technical_doc.md`).
 
 ## Persistence and performance
 

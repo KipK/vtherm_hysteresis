@@ -26,6 +26,16 @@ Le handler implemente les methodes suivantes de `vtherm_api.interfaces.Interface
 
 Chaque methode est conservee dans le scaffold meme quand le cas hysteresis ne demande pas de logique complexe, afin de montrer ou se place chaque point d'extension.
 
+## Changements d'entity id
+
+Home Assistant peut changer l'entity id de l'entite climate VT (renommage dans le registre des entites). Le handler n'est pas une entite et ne garde rien qui depende de cet entity id :
+
+- les entrees par thermostat stockent le unique id VT, resolu par le flux de configuration via le registre des entites
+- la cle du `Store` vient du nom du thermostat
+- `thermostat.entity_id` est lu au moment ou il sert, jamais mis en cache
+
+Un plugin qui ajoute ses propres entites liees au thermostat (un capteur de diagnostic par exemple) doit suivre les changements d'entity id de l'entite climate : Home Assistant ne reajoute jamais une entite quand l'entite d'une autre integration est renommee. Suivre `async_track_entity_registry_updated_event` sur l'entity id du climate et deplacer les ecoutes d'etat vers le nouvel entity id. Chaque classe d'entite du plugin qui definit `async_added_to_hass` ou `async_will_remove_from_hass` definit aussi `async_entity_id_changed`, pour que Home Assistant change son propre entity id en place.
+
 ## Interaction avec le scheduler
 
 Le controleur ne commute pas le materiel directement. Il calcule un `on_percent` et transmet cette consigne au cycle scheduler VT :
