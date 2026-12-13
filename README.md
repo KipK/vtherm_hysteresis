@@ -8,7 +8,7 @@
 
 This repository provides a simple hysteresis-based heating and cooling algorithm packaged as an external integration for Versatile Thermostat.
 
-Plugins algorithm are intended to replace the onboard TPI. They so are limited to over_switch, over_valve and climate with valve control underlyings.
+Algorithm plugins are intended to replace the onboard TPI. They are therefore limited to over_switch, over_valve and over_climate with valve control underlyings.
 
 
 ## What this repository demonstrates
@@ -45,7 +45,7 @@ Home Assistant older than 2026.11: [open it in HACS](https://my.home-assistant.i
 2. Install the repository.
 3. Restart Home Assistant.
 4. Add the `Versatile Thermostat Hysteresis` integration from the Settings / Devices & Services / Add an Integration
-5. Select Husteresis algorithm in your VTherm underlyings configuration.
+5. Select Hysteresis algorithm in your VTherm underlyings configuration.
 6. Select either global defaults or a thermostat-specific configuration in vtherm-hysteresis integration page.
 
 ### Manual installation
@@ -68,4 +68,4 @@ Home Assistant older than 2026.11: [open it in HACS](https://my.home-assistant.i
 
 ## License
 
-The repository owner must define the license terms applied to this scaffold.
+This project is licensed under the Apache License 2.0. See [LICENSE](LICENSE).

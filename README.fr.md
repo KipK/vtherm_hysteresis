@@ -8,7 +8,7 @@
 
 Ce depot fournit un algorithme de chauffage et refroidissement a hysteresis simple, empaquete comme integration externe pour Versatile Thermostat.
 
-Les plugins d'algorithmes ont pour vocation de remplacer le TPI embarqué. Ils sont donc limités aux sous-jacents over_valve, over_valve, et over_climate avec controle de la valve.
+Les plugins d'algorithmes ont pour vocation de remplacer le TPI embarqué. Ils sont donc limités aux sous-jacents over_switch, over_valve et over_climate avec controle de la valve.
 
 ## Ce que montre ce depot
 
@@ -67,4 +67,4 @@ Home Assistant antérieur à 2026.11 : [ouvrir dans HACS](https://my.home-assist
 
 ## Licence
 
-Le proprietaire du depot doit definir les termes de licence appliques a ce scaffold.
+Ce projet est distribué sous licence Apache 2.0. Voir [LICENSE](LICENSE).
