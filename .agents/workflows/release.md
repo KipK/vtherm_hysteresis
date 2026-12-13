@@ -8,7 +8,8 @@ Only the owner publishes. Agents prepare and check; they never tag, push or publ
 - `hacs.json`: minimum Home Assistant version (`homeassistant`), `zip_release` and `filename` (`vtherm_hysteresis.zip`, must match the zip name made by the release workflow).
 - `pyproject.toml` `version`: not used for shipping.
 - `CHANGELOG.md`: hand-written, one section per release (`## [X.Y.Z]`, newest at the end of the file), written as release notes (this is the one place where changes are listed).
-- There is no `vtherm_api` pin to maintain: the manifest has no `requirements` (`context/project.md`). A contract the plugin newly needs requires a VT release whose requirement provides it; state this in the changelog entry.
+- `manifest.json` `requirements`: `vtherm_api>=X.Y.Z`, the first published version with every contract the plugin uses (`context/project.md`); raise it when a newly used contract needs it, and state it in the changelog entry.
+- `ui/`: rebuild the dashboard module and commit `custom_components/vtherm_hysteresis/www/` with its sources (`.github/workflows/ui.yml` fails otherwise).
 
 ## Workflows (`.github/workflows/`)
 
@@ -16,6 +17,7 @@ Only the owner publishes. Agents prepare and check; they never tag, push or publ
 | --- | --- | --- |
 | `.github/workflows/pytest.yml` | push to `main` / `master`, pull requests | installs unpinned test packages, checks out the upstream VT repository, runs `pytest tests/` |
 | `.github/workflows/hacs.yml` (named Validate) | push, pull request, daily, manual | HACS action (category integration) and hassfest |
+| `.github/workflows/ui.yml` | push to `main` / `master`, pull requests | `npm ci`, typecheck, unit tests, build, and a check that the committed bundle matches the build |
 | `.github/workflows/release.yml` | tag matching `X.Y.Z` | sets the manifest version with `yq`, zips `custom_components/vtherm_hysteresis`, creates the GitHub release with generated notes and the zip, **as a pre-release** |
 
 hassfest validates the manifest (keys, `dependencies`, `integration_type`), translations and flow strings; HACS validates `hacs.json` and the repository metadata.
