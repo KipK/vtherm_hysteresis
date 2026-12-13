@@ -18,10 +18,11 @@ Scope of plugin algorithms in VT (README): they replace the built-in TPI, so the
 
 ## Dependencies and versions
 
-- `manifest.json`: `dependencies` = `versatile_thermostat`; **no `requirements`**. `vtherm_api` comes from VT's own requirements, so the plugin runs on the copy VT installed.
+- `manifest.json`: `dependencies` = `versatile_thermostat`; `after_dependencies` = `http`, `vtherm_dashboard` (optional dashboard); `requirements` = `vtherm_api>=0.14.1` (first release with the UI plugin registry used by `dashboard.py`).
 - `manifest.json` `version` is a placeholder in the repository; the release workflow writes the tag into it (`workflows/release.md`). `pyproject.toml` has its own version and is not used for shipping.
 - `hacs.json`: minimum Home Assistant version, `zip_release` with the file name `vtherm_hysteresis.zip`.
-- Test environment: `requirements_test.txt` (test plugins, includes `pytest-homeassistant-custom-component`) -> `requirements_dev.txt` (`homeassistant` pinned, `vtherm-api` unpinned, frontend and media helpers). `pyproject.toml` sets `requires-python` and `asyncio_mode = "auto"`.
+- Test environment: `requirements_test.txt` (test plugins, includes `pytest-homeassistant`) -> `requirements_dev.txt` (`homeassistant` pinned, `vtherm-api` unpinned, frontend and media helpers). `pyproject.toml` sets `requires-python`, `asyncio_mode = "auto"` and `-p no:respx` (respx imports httpx before Home Assistant aliases it).
+- Dashboard module: `ui/` (Node 22.12+, Vite, Vitest, TypeScript, Lit, `@vtherm/dashboard-sdk`, `@kipk/ha-better-history`); the built `custom_components/vtherm_hysteresis/www/vtherm-hysteresis.js` is committed, and the `.github/workflows/ui.yml` workflow fails when it differs from a fresh build.
 - Public contracts only: imports from VT internals are forbidden; the only VT identifiers hard-coded are the VT domain string (`custom_components/vtherm_hysteresis/__init__.py::VT_DOMAIN`) and the `proportional_function` config key (`custom_components/vtherm_hysteresis/const.py`).
 
 ## Conventions

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 DOMAIN = "vtherm_hysteresis"
 NAME = "Versatile Thermostat Hysteresis"
+DEFAULTS_TITLE = "Hysteresis defaults"
 
 CONF_TARGET_VTHERM = "target_vtherm_unique_id"
 CONF_PROP_FUNCTION = "proportional_function"

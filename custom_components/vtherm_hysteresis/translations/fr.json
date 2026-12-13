@@ -9,6 +9,12 @@
           "hysteresis_off": "Ecart de desactivation",
           "max_on_percent": "Puissance active (0.0–1.0)",
           "min_on_percent": "Puissance inactive (0.0–1.0)"
+        },
+        "data_description": {
+          "hysteresis_on": "Ecart a la consigne qui lance la regulation : sous la consigne en mode chauffage, au-dessus en mode climatisation.",
+          "hysteresis_off": "Ecart a la consigne qui arrete la regulation : au-dessus de la consigne en mode chauffage, en dessous en mode climatisation.",
+          "max_on_percent": "Part du cycle envoyee quand la regulation est active (1.0 = 100 %).",
+          "min_on_percent": "Part du cycle envoyee quand la regulation est inactive (0.0 = arret)."
         }
       },
       "thermostat": {
@@ -19,6 +25,12 @@
           "hysteresis_off": "Ecart de desactivation",
           "max_on_percent": "Puissance active (0.0–1.0)",
           "min_on_percent": "Puissance inactive (0.0–1.0)"
+        },
+        "data_description": {
+          "hysteresis_on": "Ecart a la consigne qui lance la regulation : sous la consigne en mode chauffage, au-dessus en mode climatisation.",
+          "hysteresis_off": "Ecart a la consigne qui arrete la regulation : au-dessus de la consigne en mode chauffage, en dessous en mode climatisation.",
+          "max_on_percent": "Part du cycle envoyee quand la regulation est active (1.0 = 100 %).",
+          "min_on_percent": "Part du cycle envoyee quand la regulation est inactive (0.0 = arret)."
         }
       }
     },
@@ -38,6 +50,12 @@
           "hysteresis_off": "Ecart de desactivation",
           "max_on_percent": "Puissance active (0.0–1.0)",
           "min_on_percent": "Puissance inactive (0.0–1.0)"
+        },
+        "data_description": {
+          "hysteresis_on": "Ecart a la consigne qui lance la regulation : sous la consigne en mode chauffage, au-dessus en mode climatisation.",
+          "hysteresis_off": "Ecart a la consigne qui arrete la regulation : au-dessus de la consigne en mode chauffage, en dessous en mode climatisation.",
+          "max_on_percent": "Part du cycle envoyee quand la regulation est active (1.0 = 100 %).",
+          "min_on_percent": "Part du cycle envoyee quand la regulation est inactive (0.0 = arret)."
         }
       }
     }

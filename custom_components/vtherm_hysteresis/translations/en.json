@@ -9,6 +9,12 @@
           "hysteresis_off": "Deactivation delta",
           "max_on_percent": "Active power (0.0–1.0)",
           "min_on_percent": "Inactive power (0.0–1.0)"
+        },
+        "data_description": {
+          "hysteresis_on": "Distance from the setpoint that starts the regulation: below the setpoint in heat mode, above it in cool mode.",
+          "hysteresis_off": "Distance from the setpoint that stops the regulation: above the setpoint in heat mode, below it in cool mode.",
+          "max_on_percent": "Share of the cycle sent while the regulation is active (1.0 = 100 %).",
+          "min_on_percent": "Share of the cycle sent while the regulation is inactive (0.0 = off)."
         }
       },
       "thermostat": {
@@ -19,6 +25,12 @@
           "hysteresis_off": "Deactivation delta",
           "max_on_percent": "Active power (0.0–1.0)",
           "min_on_percent": "Inactive power (0.0–1.0)"
+        },
+        "data_description": {
+          "hysteresis_on": "Distance from the setpoint that starts the regulation: below the setpoint in heat mode, above it in cool mode.",
+          "hysteresis_off": "Distance from the setpoint that stops the regulation: above the setpoint in heat mode, below it in cool mode.",
+          "max_on_percent": "Share of the cycle sent while the regulation is active (1.0 = 100 %).",
+          "min_on_percent": "Share of the cycle sent while the regulation is inactive (0.0 = off)."
         }
       }
     },
@@ -38,6 +50,12 @@
           "hysteresis_off": "Deactivation delta",
           "max_on_percent": "Active power (0.0–1.0)",
           "min_on_percent": "Inactive power (0.0–1.0)"
+        },
+        "data_description": {
+          "hysteresis_on": "Distance from the setpoint that starts the regulation: below the setpoint in heat mode, above it in cool mode.",
+          "hysteresis_off": "Distance from the setpoint that stops the regulation: above the setpoint in heat mode, below it in cool mode.",
+          "max_on_percent": "Share of the cycle sent while the regulation is active (1.0 = 100 %).",
+          "min_on_percent": "Share of the cycle sent while the regulation is inactive (0.0 = off)."
         }
       }
     }

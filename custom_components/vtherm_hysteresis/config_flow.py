@@ -10,65 +10,16 @@ from homeassistant.config_entries import ConfigFlow, OptionsFlow
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import selector
 
-from .const import (
-    CONF_HYSTERESIS_OFF,
-    CONF_HYSTERESIS_ON,
-    CONF_MAX_ON_PERCENT,
-    CONF_MIN_ON_PERCENT,
-    CONF_TARGET_VTHERM,
-    DEFAULT_OPTIONS,
-    DOMAIN,
-)
+from .config_fields import FIELDS, number_selector
+from .const import CONF_TARGET_VTHERM, DEFAULT_OPTIONS, DEFAULTS_TITLE, DOMAIN
 
 
 def build_options_schema(defaults: dict[str, Any]) -> vol.Schema:
-    """Build the Hysteresis defaults schema."""
+    """Build the Hysteresis settings schema from the shared field table."""
     return vol.Schema(
         {
-            vol.Optional(
-                CONF_HYSTERESIS_ON,
-                default=defaults[CONF_HYSTERESIS_ON],
-            ): selector.NumberSelector(
-                selector.NumberSelectorConfig(
-                    min=0.0,
-                    max=5.0,
-                    step=0.01,
-                    mode=selector.NumberSelectorMode.BOX,
-                )
-            ),
-            vol.Optional(
-                CONF_HYSTERESIS_OFF,
-                default=defaults[CONF_HYSTERESIS_OFF],
-            ): selector.NumberSelector(
-                selector.NumberSelectorConfig(
-                    min=0.0,
-                    max=5.0,
-                    step=0.01,
-                    mode=selector.NumberSelectorMode.BOX,
-                )
-            ),
-            vol.Optional(
-                CONF_MAX_ON_PERCENT,
-                default=defaults[CONF_MAX_ON_PERCENT],
-            ): selector.NumberSelector(
-                selector.NumberSelectorConfig(
-                    min=0.0,
-                    max=1.0,
-                    step=0.01,
-                    mode=selector.NumberSelectorMode.BOX,
-                )
-            ),
-            vol.Optional(
-                CONF_MIN_ON_PERCENT,
-                default=defaults[CONF_MIN_ON_PERCENT],
-            ): selector.NumberSelector(
-                selector.NumberSelectorConfig(
-                    min=0.0,
-                    max=1.0,
-                    step=0.01,
-                    mode=selector.NumberSelectorMode.BOX,
-                )
-            ),
+            vol.Optional(field.key, default=defaults[field.key]): number_selector(field.key)
+            for field in FIELDS
         }
     )
 
@@ -96,11 +47,24 @@ class HysteresisConfigFlow(ConfigFlow, domain=DOMAIN):
             await self.async_set_unique_id(DOMAIN)
             self._abort_if_unique_id_configured()
             return self.async_create_entry(
-                title="Hysteresis defaults",
+                title=DEFAULTS_TITLE,
                 data=dict(DEFAULT_OPTIONS),
             )
 
         return await self.async_step_thermostat()
+
+    async def async_step_dashboard(self, data: dict[str, Any]):
+        """Create an entry from the VTherm dashboard, with the values it validated.
+
+        ``data`` holds the entry title and its values; the values carry the target unique id for a
+        per-thermostat entry and none for the defaults entry.
+        """
+        target_unique_id = data["values"].get(CONF_TARGET_VTHERM)
+        await self.async_set_unique_id(
+            DOMAIN if target_unique_id is None else f"{DOMAIN}-{target_unique_id}"
+        )
+        self._abort_if_unique_id_configured()
+        return self.async_create_entry(title=data["title"], data=dict(data["values"]))
 
     async def async_step_global(self, user_input: dict[str, Any] | None = None):
         """Handle the global defaults entry."""
@@ -108,7 +72,7 @@ class HysteresisConfigFlow(ConfigFlow, domain=DOMAIN):
         self._abort_if_unique_id_configured()
 
         if user_input is not None:
-            return self.async_create_entry(title="Hysteresis defaults", data=user_input)
+            return self.async_create_entry(title=DEFAULTS_TITLE, data=user_input)
 
         return self.async_show_form(
             step_id="global",

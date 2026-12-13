@@ -18,6 +18,7 @@ Algorithm plugins are intended to replace the onboard TPI. They are therefore li
 - Per-thermostat and global plugin configuration entries
 - A minimal handler that implements the complete `InterfacePropAlgorithmHandler` contract
 - Persistence of algorithm state with Home Assistant storage
+- Optional screens in the VTherm dashboard (widget, regulation page, settings), declared through the UI plugin registry of `vtherm_api`
 
 ## Control law
 
@@ -57,6 +58,7 @@ Home Assistant older than 2026.11: [open it in HACS](https://my.home-assistant.i
 ## Repository structure
 
 - `custom_components/vtherm_hysteresis/`: Home Assistant integration code
+- `ui/`: sources of the VTherm dashboard module (built into `custom_components/vtherm_hysteresis/www/`)
 - `documentation/en/`: English user and technical documentation
 - `documentation/fr/`: French user and technical documentation
 - `.github/workflows/`: validation, test and release examples

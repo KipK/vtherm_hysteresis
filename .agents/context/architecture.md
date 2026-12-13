@@ -12,9 +12,13 @@
 | `custom_components/vtherm_hysteresis/config_flow.py` | Config flow (defaults entry, per-thermostat entry) and options flow; schemas built from `custom_components/vtherm_hysteresis/const.py::DEFAULT_OPTIONS`. |
 | `custom_components/vtherm_hysteresis/device_link.py::cleanup_config_entry_devices` | Detaches the plugin entry from devices of VT thermostats (device registry). |
 | `custom_components/vtherm_hysteresis/const.py` | Domain, config keys, defaults, storage key. |
-| `custom_components/vtherm_hysteresis/translations/{en,fr}.json` | Flow labels and errors; `en.json` is the reference. |
+| `custom_components/vtherm_hysteresis/translations/{en,fr}.json` | Flow labels, descriptions and errors; `en.json` is the reference. The dashboard settings read the labels and descriptions of `options.step.init`. |
+| `custom_components/vtherm_hysteresis/config_fields.py` | One table of the settings (bounds, step, unit) and `validate_patch`; the options flow builds its selectors from it, the dashboard commands validate with it. |
+| `custom_components/vtherm_hysteresis/dashboard.py` | Optional VTherm dashboard: when `vtherm_dashboard` is loaded, serves `www/` and declares the module (`VThermAPI.register_ui_plugin`, id = domain, URL versioned by the bundle hash). State under `hass.data[DATA_DASHBOARD]`, never under `hass.data[DOMAIN]`. |
+| `custom_components/vtherm_hysteresis/dashboard_api.py` | Admin WebSocket commands `config/get`, `config/save`, `config/scope`: read the effective settings of a thermostat (VT config entry id) or of the defaults, save a validated patch into the entry options (the update listener reloads VT), create a dedicated entry through the config flow step `dashboard` or remove it. |
+| `custom_components/vtherm_hysteresis/www/vtherm-hysteresis.js` | Built dashboard module (committed). Sources in `ui/src/` (`ui/README.md`). |
 
-Size: every Python file is under 220 lines.
+Size: every Python file is under 240 lines.
 
 ## Runtime flow
 
@@ -26,6 +30,7 @@ Size: every Python file is under 220 lines.
 6. VT's own `recalculate` also calls `controller.calculate(target, current, ext, slope, hvac_mode, ...)` positionally and reads `on_percent` and `calculated_on_percent` from `prop_algorithm`.
 7. `update_attributes` (optional hook, VT calls it only when present) writes `controller.get_diagnostics()` into `specific_states["hysteresis"]`.
 8. `remove` saves the state; unloading the last entry unregisters the factory and reloads VT entries.
+9. `async_setup` also registers the dashboard WebSocket commands and, when `vtherm_dashboard` is loaded (`after_dependencies` orders it first), serves and declares the dashboard module. The module reads `specific_states.hysteresis` and the temperatures of the climate entity; its visibility uses only `proportional_function == "hysteresis"`, so it shows before the first decision.
 
 ## Configuration resolution
 
@@ -51,6 +56,7 @@ Size: every Python file is under 220 lines.
 | `<algo>/controller.py` | Replace the law; keep it free of Home Assistant imports and keep `on_percent`, `calculated_on_percent` and a `calculate` accepting VT's positional call. |
 | `config_flow.py`, `translations/` | Replace the schema fields and labels; keep the defaults entry plus per-thermostat entry model. |
 | `device_link.py` | Copy unchanged. |
+| Optional dashboard: `config_fields.py`, `dashboard.py`, `dashboard_api.py`, `ui/`, `.github/workflows/ui.yml` | Rename the domain, plugin id, tags and bundle name; replace the field table, the published block read by `ui/src/state.ts`, the widget and the texts. Drop the whole set (and `after_dependencies`, the two `async_setup` lines) for a plugin without dashboard screens. |
 | `tests/` | `tests/conftest.py` (rename the integration package and path), handler / controller test patterns. |
 | `brand/` | Replace the icon and logo images. |
 | `.github/workflows/`, `hacs.json`, `.gitignore` | Rename the zip, the paths and the `hacs.json` name; also `pyproject.toml`, README and docs. |
@@ -68,7 +74,9 @@ Required of the handler (hooks of the `vtherm_api` handler contract): `init_algo
 | Diagnostics attribute | `HysteresisController.get_diagnostics`, `handler.py::update_attributes`, user doc "Tracking attributes" |
 | Factory registration / reload rules | `__init__.py` |
 | Flow steps and errors | `config_flow.py` and `translations/*.json` |
+| Bounds of a setting | `config_fields.py::FIELDS` only (flow and dashboard follow) |
+| Dashboard widget, page or settings card | `ui/src/` then `npm test`, `npm run build`, commit `www/` |
 
 ## Tests
 
-`tests/test_controller.py` (law), `tests/test_handler.py` (handler against a mocked thermostat runtime), `tests/test_device_link.py` (both cleanup paths). No test covers `__init__.py` registration/reload or `config_flow.py`.
+`tests/test_controller.py` (law), `tests/test_handler.py` (handler against a mocked thermostat runtime), `tests/test_device_link.py` (both cleanup paths), `tests/test_dashboard.py` (module declaration), `tests/test_dashboard_api.py` (field table, WebSocket commands, config flow step `dashboard`), `ui/test/` (dashboard module). No test covers `__init__.py` registration/reload or the user steps of `config_flow.py`.

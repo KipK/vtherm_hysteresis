@@ -8,3 +8,6 @@ dev_tests/
 
 # Short-term agent memory (local task folders)
 .agents/local/
+
+# Dashboard module sources: installed dependencies
+ui/node_modules/

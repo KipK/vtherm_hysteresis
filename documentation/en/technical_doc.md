@@ -8,7 +8,9 @@ The repository mirrors the structure of a complete external algorithm integratio
 - `factory.py` exposes the identifier used by VT to instantiate the handler
 - `handler.py` implements the runtime lifecycle expected by `InterfacePropAlgorithmHandler`
 - `hysteresis/controller.py` contains the isolated control law
-- `config_flow.py` provides global and per-thermostat configuration entries
+- `config_flow.py` provides global and per-thermostat configuration entries; its fields come from `config_fields.py`, shared with the dashboard commands
+- `dashboard.py` serves and declares the optional VTherm dashboard module (`www/vtherm-hysteresis.js`, built from `ui/`) through `VThermAPI.register_ui_plugin`, only when `vtherm_dashboard` is loaded
+- `dashboard_api.py` provides the admin WebSocket commands `vtherm_hysteresis/config/get`, `config/save` and `config/scope` used by the dashboard settings
 
 ## Interface contract
 

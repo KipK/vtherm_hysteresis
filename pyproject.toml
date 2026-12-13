@@ -5,5 +5,7 @@ description = "Hysteresis plugin for Versatile Thermostat"
 requires-python = ">=3.13"
 
 [tool.pytest.ini_options]
+# respx imports httpx before Home Assistant aliases it, which aborts the run.
+addopts = ["-p", "no:respx"]
 testpaths = ["tests"]
 asyncio_mode = "auto"

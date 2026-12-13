@@ -17,6 +17,7 @@ Les plugins d'algorithmes ont pour vocation de remplacer le TPI embarqué. Ils s
 - Des configurations globales et par thermostat
 - Un handler minimal qui implemente tout le contrat `InterfacePropAlgorithmHandler`
 - La persistance de l'etat de l'algorithme avec le stockage Home Assistant
+- Des ecrans facultatifs dans le tableau de bord VTherm (widget, page de regulation, reglages), declares via le registre de plugins UI de `vtherm_api`
 
 ## Loi de regulation
 
@@ -56,6 +57,7 @@ Home Assistant antérieur à 2026.11 : [ouvrir dans HACS](https://my.home-assist
 ## Structure du depot
 
 - `custom_components/vtherm_hysteresis/` : code de l'integration Home Assistant
+- `ui/` : sources du module du tableau de bord VTherm (compile dans `custom_components/vtherm_hysteresis/www/`)
 - `documentation/en/` : documentation utilisateur et technique en anglais
 - `documentation/fr/` : documentation utilisateur et technique en francais
 - `.github/workflows/` : exemples de validation, tests et release

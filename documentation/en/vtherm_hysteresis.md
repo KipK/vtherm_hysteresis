@@ -54,6 +54,20 @@ The config flow supports two scopes:
 - global defaults applied when no thermostat-specific plugin entry exists
 - thermostat-specific settings bound to one VT entity
 
+## VTherm dashboard
+
+The VTherm dashboard (integration `vtherm_dashboard`, version 0.4 or later) is an optional companion. When it is installed, Hysteresis adds its screens to it automatically, with no setting. If the dashboard is installed after Hysteresis, restart Home Assistant. Without it, nothing changes.
+
+For a thermostat that uses the Hysteresis algorithm:
+
+- a **Hysteresis** widget on the overview: whether the relay heats (or cools), waits or is off, the reason of the last decision, the room temperature on a gauge between the start and stop thresholds with the setpoint, and the power asked;
+- a **Regulation** page right under the overview in the menu of the thermostat: the widget, the thresholds, deltas and powers in force, and a chart of the last 24 hours (room temperature, setpoint, periods when the thermostat heats);
+- a **Hysteresis settings** section at the end of the menu, under a **Hysteresis** heading. It shows whether the thermostat uses the defaults or its own settings. **Customize this thermostat** creates its own settings from the values in force; **Use the defaults** deletes them after a confirmation. The settings of a thermostat that uses the defaults are shown read-only.
+
+The general configuration of the dashboard contains a **Hysteresis defaults** section, under the same heading, with the number of thermostats that use them.
+
+Only an administrator can read or change the settings. A value out of its range is refused on its field and nothing is saved. Saving reloads the thermostats concerned, as the options flow does.
+
 ## Persistence
 
 The relay state is stored in Home Assistant storage so the controller can resume with a consistent band state after a restart.

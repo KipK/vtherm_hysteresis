@@ -29,7 +29,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pytest-asyncio pytest-homeassistant-custom-component coverage homeassistant vtherm-api
+          pip install pytest pytest-asyncio pytest-homeassistant coverage homeassistant vtherm-api
 
       - name: Run Pytest
         env:

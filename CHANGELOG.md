@@ -41,3 +41,9 @@ feat: Add symmetric heat/cool control
 ## [0.3.1]
 
 - Fix Hysteresis config entry device ownership cleanup for HA >= 2026.8.0
+
+## [Unreleased]
+
+- VTherm dashboard (optional, version 0.4 or later): a Hysteresis widget on the overview of a thermostat (relay state, reason, room within the band, power), a Regulation page (thresholds, powers, 24 hour chart) and the Hysteresis settings in the menu of a thermostat and in the general configuration, saved through admin WebSocket commands that share the validation of the options flow
+- The options flow shows a description of each setting
+- Requires `vtherm_api` 0.14.1 or later

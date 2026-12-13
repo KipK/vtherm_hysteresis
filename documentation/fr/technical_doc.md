@@ -8,7 +8,9 @@ Le depot reprend la structure d'une integration complete d'algorithme externe :
 - `factory.py` expose l'identifiant utilise par VT pour instancier le handler
 - `handler.py` implemente le cycle de vie attendu par `InterfacePropAlgorithmHandler`
 - `hysteresis/controller.py` contient la loi de regulation isolee
-- `config_flow.py` fournit les entrees globales et par thermostat
+- `config_flow.py` fournit les entrees globales et par thermostat ; ses champs viennent de `config_fields.py`, partage avec les commandes du tableau de bord
+- `dashboard.py` sert et declare le module facultatif du tableau de bord VTherm (`www/vtherm-hysteresis.js`, compile depuis `ui/`) via `VThermAPI.register_ui_plugin`, seulement quand `vtherm_dashboard` est charge
+- `dashboard_api.py` fournit les commandes WebSocket admin `vtherm_hysteresis/config/get`, `config/save` et `config/scope` utilisees par les reglages du tableau de bord
 
 ## Contrat d'interface
 

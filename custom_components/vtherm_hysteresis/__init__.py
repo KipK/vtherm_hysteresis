@@ -17,6 +17,8 @@ from .const import (
     DOMAIN,
     PROP_FUNCTION_HYSTERESIS,
 )
+from .dashboard import async_setup_dashboard
+from .dashboard_api import async_register_commands
 from .device_link import cleanup_config_entry_devices
 from .factory import HysteresisHandlerFactory
 
@@ -98,6 +100,9 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     """Set up vtherm_hysteresis from YAML."""
     del config
     _register_factory(hass)
+    # Optional VTherm dashboard: the settings commands, and the UI module when the dashboard is loaded.
+    async_register_commands(hass)
+    await async_setup_dashboard(hass)
     return True
 
 

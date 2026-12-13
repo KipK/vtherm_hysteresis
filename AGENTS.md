@@ -41,14 +41,16 @@ Load only what the task needs: grep and partial reads.
 ```bash
 python -m pytest tests -q                       # whole suite (quick, from the repo root, venv from requirements_test.txt)
 python -m pytest tests/test_handler.py -q       # one file; add ::test_name for one test
-# No build, lint or type-check step exists; CI: pytest, HACS validation, hassfest
+cd ui && npm test && npm run typecheck && npm run build   # dashboard module (Node 22.12+); commit the rebuilt www/ bundle
+# CI: pytest, dashboard UI (typecheck, tests, build matches the committed bundle), HACS validation, hassfest
 python3 .agents/scripts/check_memory.py   # memory consistency check
 git --no-pager status --short ; git --no-pager diff --stat
 ```
 
 ## Repository map (short)
 
-- `custom_components/vtherm_hysteresis/`: the integration. `__init__.py` (factory registration, reload of VT entries), `factory.py`, `handler.py` (lifecycle driven by VT), `hysteresis/` (`controller.py`: control law, no Home Assistant import), `config_flow.py`, `device_link.py`, `const.py`, `translations/` (en, fr), `manifest.json`
+- `custom_components/vtherm_hysteresis/`: the integration. `__init__.py` (factory registration, reload of VT entries), `factory.py`, `handler.py` (lifecycle driven by VT), `hysteresis/` (`controller.py`: control law, no Home Assistant import), `config_flow.py`, `config_fields.py` (settings table shared with the dashboard), `dashboard.py` and `dashboard_api.py` (optional VTherm dashboard), `device_link.py`, `const.py`, `translations/` (en, fr), `www/` (built dashboard module), `manifest.json`
+- `ui/`: TypeScript sources of the dashboard module (`npm test`, `npm run typecheck`, `npm run build`; see `ui/README.md`)
 - `tests/`: pytest, `conftest.py` stubs Home Assistant pieces; controller, handler and device-link tests
 - `documentation/{en,fr}/`: user and technical docs; `README.md` and `README.fr.md`
 - `.github/workflows/`: pytest, HACS + hassfest validation, release (tag -> zip, pre-release); also `hacs.json`, `CHANGELOG.md`
