@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 from homeassistant.helpers.storage import Store
 from homeassistant.util import slugify
@@ -26,6 +26,14 @@ if TYPE_CHECKING:
     from vtherm_api.interfaces import InterfaceCycleScheduler, InterfaceThermostatRuntime
 
 _LOGGER = logging.getLogger(__name__)
+
+
+class _CycleRequest(NamedTuple):
+    """Request handed over to the VT cycle scheduler."""
+
+    hvac_mode: str | None
+    on_percent: float
+    forced: bool
 
 
 class HysteresisHandler:
@@ -169,11 +177,12 @@ class HysteresisHandler:
 
     async def _run_control_loop(self, force: bool) -> None:
         """Apply control requests in order, coalescing any concurrent changes."""
+        handed_over: _CycleRequest | None = None
         try:
             while True:
                 self._control_pending = False
                 self._pending_force = False
-                await self._control_heating_once(force)
+                handed_over = await self._control_heating_once(force, handed_over)
                 if not self._control_pending:
                     break
                 force = self._pending_force
@@ -191,13 +200,22 @@ class HysteresisHandler:
                         raise
                     _LOGGER.exception("%s - Failed to apply pending control request", self._thermostat)
 
-    async def _control_heating_once(self, force: bool) -> None:
-        """Calculate and hand off the latest request without overlapping a cycle start."""
+    async def _control_heating_once(
+        self, force: bool, handed_over: _CycleRequest | None
+    ) -> _CycleRequest | None:
+        """Calculate and hand off the latest request without overlapping a cycle start.
+
+        `handed_over` is the request sent by the previous pass of the control
+        loop. It is not sent again when nothing changed: VT calls the handler
+        back when it refuses to turn the device on (power shedding), so replaying
+        the refused request would loop without ever releasing the event loop.
+        Returns the request held by the scheduler, None when there is none.
+        """
         thermostat = self._thermostat
         controller = self._controller
 
         if controller is None:
-            return
+            return None
 
         previous_on_percent = self._last_committed_on_percent
 
@@ -215,6 +233,7 @@ class HysteresisHandler:
             ):
                 await thermostat.async_underlying_entity_turn_off()
             self._last_committed_on_percent = None
+            handed_over = None
         else:
             controller.calculate(
                 target_temp=thermostat.target_temperature,
@@ -228,27 +247,41 @@ class HysteresisHandler:
                 or abs(on_percent - previous_on_percent) > 0.001
             )
 
+            request = _CycleRequest(
+                normalize_hvac_mode(thermostat.vtherm_hvac_mode),
+                on_percent,
+                forced=self._should_publish_intermediate,
+            )
+            # A forced replay of an unforced request still has to restart the cycle.
+            already_handed_over = handed_over is not None and (
+                request == handed_over or request == handed_over._replace(forced=False)
+            )
+
             scheduler = self._scheduler or thermostat.cycle_scheduler
-            if scheduler is not None:
+            if scheduler is None:
+                self._last_committed_on_percent = None
+                handed_over = None
+            elif not already_handed_over:
                 completed = False
                 try:
                     await scheduler.start_cycle(
                         thermostat.vtherm_hvac_mode,
                         on_percent,
-                        force=force or self._should_publish_intermediate,
+                        force=request.forced,
                     )
                     completed = True
                 finally:
                     # A failed request may already have interrupted the previous cycle.
                     self._last_committed_on_percent = on_percent if completed else None
-            else:
-                self._last_committed_on_percent = None
+                handed_over = request
 
         thermostat.update_custom_attributes()
         thermostat.async_write_ha_state()
 
         if self._store is not None:
             thermostat.hass.async_create_task(self._store.async_save(controller.save_state()))
+
+        return handed_over
 
     async def on_state_changed(self, changed: bool) -> None:
         """React to thermostat state changes.

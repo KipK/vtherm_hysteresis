@@ -291,6 +291,66 @@ async def test_reentrant_scheduler_request_is_coalesced() -> None:
     scheduler.start_cycle.assert_awaited_with("heat", 0.0, force=True)
 
 
+@pytest.mark.parametrize(
+    ("first_force", "handoffs"),
+    [(True, [True]), (False, [False, True])],
+)
+async def test_refused_start_is_not_replayed_endlessly(first_force, handoffs) -> None:
+    """A refused turn-on requests a control iteration: it must not loop.
+
+    VT refuses the start during power shedding and calls the handler back with
+    force. The duty stays positive when the room is colder than the shedding
+    temperature, so only the comparison with the handed over request ends the loop.
+    """
+    thermostat = _make_thermostat()
+    thermostat.current_temperature = 19.8
+    scheduler = AsyncMock()
+    forces = []
+    handler = HysteresisHandler(thermostat)
+    handler._controller = HysteresisController(0.1, 0.0, 0.66, 0.0)
+    handler._scheduler = scheduler
+    # The scheduler already holds this duty, so only `force` restarts the cycle.
+    await handler.control_heating()
+
+    async def refused_start(mode, on_percent, force):
+        assert len(forces) < 5, "the refused request is replayed endlessly"
+        forces.append(force)
+        await handler.control_heating(force=True)
+
+    scheduler.start_cycle.side_effect = refused_start
+    await handler.control_heating(force=first_force)
+    assert forces == handoffs
+
+    # The request is retried by the next control iteration.
+    scheduler.start_cycle.side_effect = None
+    scheduler.start_cycle.reset_mock()
+    await handler.control_heating()
+    scheduler.start_cycle.assert_awaited_once_with("heat", 0.66, force=False)
+
+
+async def test_mode_change_during_handoff_is_applied_with_the_same_duty() -> None:
+    """Heat and cool requests with the same duty are different requests."""
+    thermostat = _make_thermostat()
+    thermostat.current_temperature = 19.8
+    scheduler = AsyncMock()
+    applied = []
+    handler = HysteresisHandler(thermostat)
+    handler._controller = HysteresisController(0.1, 0.0, 0.66, 0.0)
+    handler._scheduler = scheduler
+
+    async def start_cycle(mode, on_percent, force):
+        applied.append((mode, on_percent, force))
+        if mode == "heat":
+            thermostat.vtherm_hvac_mode = "cool"
+            thermostat.current_temperature = 20.2
+            await handler.control_heating(force=True)
+
+    scheduler.start_cycle.side_effect = start_cycle
+    await handler.control_heating()
+
+    assert applied == [("heat", 0.66, True), ("cool", 0.66, True)]
+
+
 async def test_hvac_off_during_handoff_applies_after_the_old_cycle() -> None:
     """An in-flight cycle must not turn the device on again after HVAC off."""
     thermostat = _make_thermostat()
