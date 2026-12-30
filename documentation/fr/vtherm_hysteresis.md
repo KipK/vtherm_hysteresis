@@ -32,6 +32,10 @@ La fraction de cycle envoyee au scheduler quand la regulation est inactive. La v
 
 Plage : `0.0` – `1.0`. Defaut : `0.0`.
 
+Lorsque la puissance demandee change, Hysteresis demande a VT de redemarrer
+le cycle sans attendre la fin du cycle en cours. La puissance affichee est une
+consigne ; l'etat de l'appareil et la temperature peuvent reagir plus tard.
+
 ## Attributs de suivi
 
 Le controleur expose sa derniere decision dans `specific_states.hysteresis` :

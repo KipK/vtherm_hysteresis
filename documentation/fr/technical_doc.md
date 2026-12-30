@@ -47,6 +47,10 @@ Le controleur ne commute pas le materiel directement. Il calcule un `on_percent`
 
 Les deux valeurs sont configurables par thermostat, permettant de plafonner la puissance active a 80 % ou de maintenir une vanne legerement ouverte quand la regulation est inactive.
 
+Le handler force le redemarrage du cycle quand la puissance demandee change.
+Il compare le calcul courant a la derniere consigne transmise au scheduler,
+car VT peut recalculer le controleur avant d'appeler le handler.
+
 ## Diagnostics publies
 
 Le handler publie un payload de diagnostic compact dans `specific_states.hysteresis` avec l'etat du relais, le mode HVAC normalise, le `on_percent` demande, la derniere raison de decision et les seuils utilises par le dernier calcul.
