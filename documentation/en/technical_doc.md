@@ -47,6 +47,10 @@ The controller does not switch hardware directly. It computes an `on_percent` an
 
 Both values are configurable per thermostat so that users can cap active power at 80 % or keep a valve slightly open when regulation is inactive.
 
+The handler forces a cycle restart when the requested duty changes. It compares
+the current calculation with the last request forwarded to the scheduler,
+because VT can recalculate the controller before calling the handler.
+
 ## Published diagnostics
 
 The handler publishes a compact diagnostics payload under `specific_states.hysteresis` with the relay state, normalized HVAC mode, requested `on_percent`, latest decision reason and thresholds used by the latest calculation.

@@ -32,6 +32,10 @@ The duty-cycle fraction sent to the cycle scheduler when regulation is inactive.
 
 Range: `0.0` – `1.0`. Default: `0.0`.
 
+When the requested duty changes, Hysteresis asks VT to restart the cycle
+without waiting for the current cycle to finish. The displayed duty is a
+request; the device state and room temperature may respond later.
+
 ## Tracking attributes
 
 The controller exposes its latest decision under `specific_states.hysteresis`:

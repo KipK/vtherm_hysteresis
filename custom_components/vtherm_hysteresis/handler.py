@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import sys
 from typing import TYPE_CHECKING
 
 from homeassistant.helpers.storage import Store
@@ -36,7 +37,10 @@ class HysteresisHandler:
         self._store: Store | None = None
         self._controller: HysteresisController | None = None
         self._should_publish_intermediate = True
-        self._last_committed_on_percent = 0.0
+        self._last_committed_on_percent: float | None = None
+        self._control_running = False
+        self._control_pending = False
+        self._pending_force = False
         self._scheduler: InterfaceCycleScheduler | None = None
 
     def init_algorithm(self) -> None:
@@ -96,7 +100,6 @@ class HysteresisHandler:
         try:
             data = await self._store.async_load()
             self._controller.restore_state(data)
-            self._last_committed_on_percent = self._controller.on_percent
         except Exception as err:  # pragma: no cover - defensive logging path
             _LOGGER.error("%s - Failed to load Hysteresis state: %s", self._thermostat, err)
 
@@ -153,13 +156,50 @@ class HysteresisHandler:
         handler computes an `on_percent` and forwards it to the cycle scheduler.
         """
         del timestamp
+        if self._control_running:
+            self._control_pending = True
+            self._pending_force |= force
+            return
+
+        self._control_running = True
+        try:
+            await self._run_control_loop(force)
+        finally:
+            self._control_running = False
+
+    async def _run_control_loop(self, force: bool) -> None:
+        """Apply control requests in order, coalescing any concurrent changes."""
+        try:
+            while True:
+                self._control_pending = False
+                self._pending_force = False
+                await self._control_heating_once(force)
+                if not self._control_pending:
+                    break
+                force = self._pending_force
+        finally:
+            # A queued shutdown must not be lost if the in-flight call fails.
+            if self._control_pending:
+                original_error = sys.exception()
+                pending_force = self._pending_force
+                self._control_pending = False
+                self._pending_force = False
+                try:
+                    await self._run_control_loop(pending_force)
+                except Exception:
+                    if original_error is None:
+                        raise
+                    _LOGGER.exception("%s - Failed to apply pending control request", self._thermostat)
+
+    async def _control_heating_once(self, force: bool) -> None:
+        """Calculate and hand off the latest request without overlapping a cycle start."""
         thermostat = self._thermostat
         controller = self._controller
 
         if controller is None:
             return
 
-        previous_on_percent = controller.on_percent
+        previous_on_percent = self._last_committed_on_percent
 
         if normalize_hvac_mode(thermostat.vtherm_hvac_mode) == "off":
             controller.calculate(
@@ -169,27 +209,41 @@ class HysteresisHandler:
             )
             self._should_publish_intermediate = previous_on_percent != 0.0
 
-            if thermostat.is_device_active:
+            scheduler = self._scheduler or thermostat.cycle_scheduler
+            if thermostat.is_device_active or (
+                scheduler is not None and scheduler.is_cycle_running
+            ):
                 await thermostat.async_underlying_entity_turn_off()
+            self._last_committed_on_percent = None
         else:
             controller.calculate(
                 target_temp=thermostat.target_temperature,
                 current_temp=thermostat.current_temperature,
                 hvac_mode=thermostat.vtherm_hvac_mode,
             )
+            on_percent = controller.on_percent
             self._should_publish_intermediate = (
-                force or abs(controller.on_percent - previous_on_percent) > 0.001
+                force
+                or previous_on_percent is None
+                or abs(on_percent - previous_on_percent) > 0.001
             )
 
             scheduler = self._scheduler or thermostat.cycle_scheduler
             if scheduler is not None:
-                await scheduler.start_cycle(
-                    thermostat.vtherm_hvac_mode,
-                    controller.on_percent,
-                    force=force or self._should_publish_intermediate,
-                )
+                completed = False
+                try:
+                    await scheduler.start_cycle(
+                        thermostat.vtherm_hvac_mode,
+                        on_percent,
+                        force=force or self._should_publish_intermediate,
+                    )
+                    completed = True
+                finally:
+                    # A failed request may already have interrupted the previous cycle.
+                    self._last_committed_on_percent = on_percent if completed else None
+            else:
+                self._last_committed_on_percent = None
 
-        self._last_committed_on_percent = controller.on_percent
         thermostat.update_custom_attributes()
         thermostat.async_write_ha_state()
 
