@@ -225,7 +225,7 @@ class HysteresisHandler:
                 current_temp=thermostat.current_temperature,
                 hvac_mode=thermostat.vtherm_hvac_mode,
             )
-            self._should_publish_intermediate = previous_on_percent != 0.0
+            self._should_publish_intermediate = previous_on_percent is not None
 
             scheduler = self._scheduler or thermostat.cycle_scheduler
             if thermostat.is_device_active or (

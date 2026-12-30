@@ -217,6 +217,26 @@ async def test_off_resets_scheduler_baseline_with_nonzero_inactive_power() -> No
     scheduler.start_cycle.assert_awaited_with("heat", 0.2, force=True)
 
 
+async def test_hvac_off_is_published_once() -> None:
+    """Only the iteration that withdraws the request asks VT to publish."""
+    thermostat = _make_thermostat()
+    thermostat.current_temperature = 19.8
+    thermostat.is_device_active = False
+    scheduler = AsyncMock()
+    scheduler.is_cycle_running = False
+    handler = HysteresisHandler(thermostat)
+    handler._controller = HysteresisController(0.1, 0.0, 0.66, 0.0)
+    handler._scheduler = scheduler
+    await handler.control_heating()
+
+    thermostat.vtherm_hvac_mode = "off"
+    await handler.control_heating()
+    assert handler.should_publish_intermediate() is True
+
+    await handler.control_heating()
+    assert handler.should_publish_intermediate() is False
+
+
 async def test_off_stops_running_cycle_even_when_device_is_not_observed_active() -> None:
     """A running cycle may turn on a device whose observed state is still off."""
     thermostat = _make_thermostat()
